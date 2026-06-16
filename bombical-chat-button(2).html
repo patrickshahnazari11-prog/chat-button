@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bombical — Chat Button Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange:        #FF5A1F;
+      --orange-hover:  #FF7040;
+      --orange-glow:   rgba(255,90,31,0.13);
+      --orange-border: rgba(255,90,31,0.25);
+      --border:        rgba(255,255,255,0.07);
+      --black:         #0A0A0A;
+      --black-2:       #111111;
+      --black-3:       #191919;
+      --muted:         #888888;
+      --muted-2:       #555555;
+      --white:         #FFFFFF;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--black);
+      font-family: 'Vazirmatn', sans-serif;
+      color: var(--white);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Test page content ── */
+    .test-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      padding: 40px 24px;
+      position: relative;
+    }
+
+    /* subtle grid */
+    .test-page::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 56px 56px;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 0%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 0%, transparent 100%);
+    }
+
+    /* logo */
+    .test-logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      user-select: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .test-logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--orange);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .test-logo-text {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    /* center badge */
+    .test-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--orange);
+      background: var(--orange-glow);
+      border: 1px solid var(--orange-border);
+      padding: 5px 14px 5px 10px;
+      border-radius: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .test-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
+      animation: pulse-dot 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.82); }
+    }
+
+    /* headline */
+    .test-headline {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      text-align: center;
+      color: var(--white);
+      position: relative;
+      z-index: 1;
+    }
+
+    .test-headline em {
+      font-style: normal;
+      color: var(--orange);
+    }
+
+    .test-sub {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.65;
+      text-align: center;
+      max-width: 480px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* info cards */
+    .test-cards {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .test-card {
+      background: var(--black-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .test-card svg {
+      color: var(--orange);
+      flex-shrink: 0;
+    }
+
+    /* ── hint arrow ── */
+    .test-hint {
+      position: fixed;
+      bottom: 172px;
+      left: 100px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 9997;
+      pointer-events: none;
+      animation: hintFade 0.6s ease 0.5s both;
+    }
+
+    @keyframes hintFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .test-hint-label {
+      font-size: 12px;
+      color: var(--muted-2);
+      line-height: 1.4;
+      text-align: left;
+      padding-bottom: 4px;
+    }
+
+    .test-hint-arrow {
+      color: var(--muted-2);
+      animation: arrowBounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes arrowBounce {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    /* ══════════════════════════════════════
+       CHAT BUTTON WIDGET
+    ══════════════════════════════════════ */
+
+    /* Floating button */
+    #bc-chat-btn {
+      position: fixed;
+      bottom: 90px;
+      left: 28px;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--orange);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(255,90,31,0.38);
+      transition: transform 0.2s ease, background 0.15s ease;
+      z-index: 9999;
+    }
+
+    #bc-chat-btn:hover { background: var(--orange-hover); transform: scale(1.08); }
+    #bc-chat-btn:active { transform: scale(0.95); }
+
+    /* Popup box */
+    #bc-popup {
+      position: fixed;
+      bottom: 158px;
+      left: 28px;
+      width: 284px;
+      background: #ffffff;
+      border-radius: 18px;
+      border: none;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.1);
+      padding: 18px 18px 14px;
+      z-index: 9998;
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34,1.2,0.64,1);
+    }
+
+    #bc-popup.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: all;
+    }
+
+    /* close × */
+    #bc-popup-close {
+      position: absolute;
+      top: 11px;
+      left: 12px;
+      background: #f3f3f3;
+      border: none;
+      cursor: pointer;
+      color: #999;
+      font-size: 13px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+      line-height: 1;
+    }
+
+    #bc-popup-close:hover { background: #e8e8e8; color: #333; }
+
+    /* avatar row */
+    .bc-popup-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 11px;
+    }
+
+    .bc-popup-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FF5A1F 0%, #c43a00 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .bc-popup-avatar::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22C55E;
+      border: 2px solid #fff;
+    }
+
+    .bc-popup-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111;
+      line-height: 1.2;
+    }
+
+    .bc-popup-status {
+      font-size: 11.5px;
+      color: #22C55E;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 1px;
+    }
+
+    .bc-popup-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22C55E;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    .bc-popup-desc {
+      font-size: 12.5px;
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 13px;
+    }
+
+    .bc-popup-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      background: #FF5A1F;
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s ease;
+      font-family: inherit;
+    }
+
+    .bc-popup-cta:hover { background: #FF7040; transform: translateY(-1px); }
+    .bc-popup-cta:active { transform: translateY(0); }
+
+    .bc-popup-hint {
+      font-size: 11px;
+      color: #bbb;
+      text-align: center;
+      margin-top: 9px;
+    }
+
+    /* timer bar */
+    .bc-timer-bar {
+      height: 2.5px;
+      background: #f0f0f0;
+      border-radius: 2px;
+      margin-top: 11px;
+      overflow: hidden;
+    }
+
+    .bc-timer-fill {
+      height: 100%;
+      background: var(--orange);
+      border-radius: 2px;
+      width: 100%;
+    }
+
+    .bc-timer-fill.shrinking {
+      transition: width 3s linear;
+      width: 0%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Test page backdrop ── -->
+  <div class="test-page">
+
+    <div class="test-logo">
+      <div class="test-logo-mark">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <path d="M2.5 7.5L6 11L12.5 4" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="test-logo-text">Bombical</span>
+    </div>
+
+    <div class="test-badge">
+      <span class="test-badge-dot"></span>
+      صفحه تست دکمه چت
+    </div>
+
+    <h1 class="test-headline">
+      مشاور هوشمند<br><em>بمبیکال</em>
+    </h1>
+
+    <p class="test-sub">
+      دکمه نارنجی پایین سمت چپ را ببینید. پس از ۶ ثانیه به‌صورت خودکار باز می‌شود، ۳ ثانیه نمایش می‌دهد و بسته می‌شود.
+    </p>
+
+    <div class="test-cards">
+      <div class="test-card">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><path d="M12 8v4l2.5 2.5"/>
+        </svg>
+        ۶ ثانیه تأخیر
+      </div>
+      <div class="test-card">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        ۳ ثانیه نمایش
+      </div>
+      <div class="test-card">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/>
+        </svg>
+        کلیک دستی هم کار می‌کند
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Hint arrow ── -->
+  <div class="test-hint" aria-hidden="true">
+    <div class="test-hint-label">دکمه<br>مشاور AI</div>
+    <div class="test-hint-arrow">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       CHAT BUTTON WIDGET
+       برای اضافه کردن به هوم‌پیج، همین بلوک را
+       قبل از </body> قرار دهید و CHAT_URL را تنظیم کنید
+  ══════════════════════════════════════ -->
+
+  <!-- Popup -->
+  <div id="bc-popup" role="dialog" aria-modal="true" aria-label="مشاور هوشمند بمبیکال">
+    <button id="bc-popup-close" aria-label="بستن">✕</button>
+
+    <div class="bc-popup-head">
+      <div class="bc-popup-avatar" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="8" width="18" height="13" rx="3"/>
+          <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+          <circle cx="9" cy="14" r="1.2" fill="white" stroke="none"/>
+          <circle cx="15" cy="14" r="1.2" fill="white" stroke="none"/>
+          <path d="M8 18h8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="bc-popup-name">مشاور هوشمند Bombical</div>
+        <div class="bc-popup-status">
+          <span class="bc-popup-status-dot"></span>
+          آنلاین است
+        </div>
+      </div>
+    </div>
+
+    <p class="bc-popup-desc">
+      سوالی درباره محصولات، قیمت یا نحوه شروع دارید؟ مشاور هوش مصنوعی بمبیکال آماده پاسخ فوری است.
+    </p>
+
+    <a class="bc-popup-cta" id="bc-cta-btn" href="bombical-chat-fixed_3_.html">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      گفتگو با مشاور
+    </a>
+
+    <div class="bc-popup-hint">رایگان · بدون نیاز به ثبت‌نام</div>
+
+    <div class="bc-timer-bar">
+      <div class="bc-timer-fill" id="bc-timer-fill"></div>
+    </div>
+  </div>
+
+  <!-- Floating button -->
+  <button id="bc-chat-btn" aria-label="باز کردن مشاور هوشمند">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="8" width="18" height="13" rx="3"/>
+      <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+      <circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/>
+      <circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none"/>
+      <path d="M8 18h8"/>
+    </svg>
+  </button>
+
+  <script>
+    (function () {
+      /* ── Config ── */
+      var CHAT_URL      = 'bombical-chat-fixed_3_.html'; /* مسیر صفحه چت */
+      var POPUP_DELAY   = 6000;  /* میلی‌ثانیه تا باز شدن خودکار */
+      var POPUP_OPEN    = 3000;  /* میلی‌ثانیه که popup باز می‌ماند */
+
+      /* ── Elements ── */
+      var popup     = document.getElementById('bc-popup');
+      var btn       = document.getElementById('bc-chat-btn');
+      var closeBtn  = document.getElementById('bc-popup-close');
+      var timerFill = document.getElementById('bc-timer-fill');
+      var ctaBtn    = document.getElementById('bc-cta-btn');
+
+      if (ctaBtn) ctaBtn.href = CHAT_URL;
+
+      var autoTimer  = null;
+      var closeTimer = null;
+      var isOpen     = false;
+
+      /* ── Open popup ── */
+      function openPopup() {
+        if (isOpen) return;
+        isOpen = true;
+
+        /* reset timer bar */
+        timerFill.style.transition = 'none';
+        timerFill.style.width = '100%';
+
+        popup.classList.add('show');
+
+        /* start shrinking bar */
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            timerFill.classList.add('shrinking');
+          });
+        });
+
+        /* auto-close */
+        closeTimer = setTimeout(closePopup, POPUP_OPEN);
+      }
+
+      /* ── Close popup ── */
+      function closePopup() {
+        if (!isOpen) return;
+        isOpen = false;
+        popup.classList.remove('show');
+        timerFill.classList.remove('shrinking');
+        timerFill.style.transition = 'none';
+        timerFill.style.width = '100%';
+        clearTimeout(closeTimer);
+      }
+
+      /* ── Auto-open after POPUP_DELAY ── */
+      autoTimer = setTimeout(function () {
+        openPopup();
+      }, POPUP_DELAY);
+
+      /* ── Button: toggle popup ── */
+      btn.addEventListener('click', function () {
+        if (isOpen) {
+          closePopup();
+        } else {
+          clearTimeout(autoTimer); /* cancel auto-open if user clicks first */
+          openPopup();
+        }
+      });
+
+      /* ── Close button ── */
+      closeBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        closePopup();
+      });
+
+      /* ── Close on Escape ── */
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closePopup();
+      });
+
+    })();
+  </script>
+
+</body>
+</html>
